@@ -99,12 +99,6 @@ class VeloxTestSettings extends BackendTestSettings {
     .exclude("SPARK-57881: storage-partitioned join over union: bucket transform partitioning")
     .exclude(
       "SPARK-57881: storage-partitioned join over union: a union leg is entirely runtime-pruned")
-    .exclude(
-      "SPARK-60044: a planned k-way merge keeps its ordering after a later config change"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-60044: the debug() helper runs a planned k-way merge"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
     // NEW SUITE: disable as they check vanilla spark plan
     .exclude("partitioned join: number of buckets mismatch should trigger shuffle")
     .exclude("partitioned join: only one side reports partitioning")
@@ -133,9 +127,6 @@ class VeloxTestSettings extends BackendTestSettings {
     .exclude("SPARK-55715: preserve outputOrdering when coalescing partitions with sorted merge")
     .exclude("SPARK-55715: preserve outputOrdering when coalescing transform-partitioned splits")
     .exclude("SPARK-56549: k-way merge enabled only when parent requires ordering")
-    .exclude(
-      "SPARK-59688: an identity side and a compatible transform whose reported keys coincide"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
     // Rewritten to check SortMergeJoinExecTransformer.
     .exclude("SPARK-59187: a shuffled side keeps its own struct field names over shared empty keys")
     // Rewritten to check BroadcastHashJoinExecTransformer.
@@ -144,57 +135,9 @@ class VeloxTestSettings extends BackendTestSettings {
     // Rewritten to check BroadcastHashJoinExecTransformer.
     .exclude(
       "SPARK-59887: a broadcast join's layout over a join key is not paired as it is (-p.b)")
-    .exclude(
-      "SPARK-55848: Window dedup after SPJ with partial clustering"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-59899: a scan's reported ordering keeps only partition key sort orders past a pruned column"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-58996: partially clustered join keeps its row count when EnsureRequirements re-runs"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-58996: partially clustered join keeps its replicate-side choice when EnsureRequirements re-runs"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-58996: partially clustered subset-key join keeps its join key positions when EnsureRequirements re-runs"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-56164: Reducers with different result types to original keys"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-59995: a scan's output ordering drops sort orders that hold a partition transform"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-59995: k-way merge over a reported ordering with a partition transform"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-59995: k-way merge over an ordering derived from a partition transform key"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
     // Gluten drops the planned k-way merge over an offloaded child, and the test checks vanilla
     // SortMergeJoinExec.
     .exclude("SPARK-59279: a planned k-way merge survives a later config change")
-    .exclude(
-      "SPARK-58968: no GroupPartitionsExec when a join collection member needs none"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-58974: the collapse skew guard applies regardless of requireAllClusterKeys"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-59057: several splits per partition key are grouped without allowKeysSubsetOfPartitionKeys"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-59057: a shuffle built from a template that collapsed nothing needs no opt-in"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-59050: SPJ: inner join drops out-of-set rows before the cleared marker is trusted"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-59050: SPJ: regrouping a marked layout must not keep the unknown-keyed claim"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "Gluten - SPARK-55848: checkpointed partially-clustered join with dedup"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenLocalScanSuite]
   enableSuite[GlutenMetadataColumnSuite]
   enableSuite[GlutenSupportsCatalogOptionsSuite]
@@ -221,18 +164,6 @@ class VeloxTestSettings extends BackendTestSettings {
   enableSuite[GlutenBitwiseExpressionsSuite]
   enableSuite[GlutenCastWithAnsiOffSuite]
     .exclude(
-      "SPARK-60118: cast string of zero with a large exponent to decimal"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-60119: cast string with a huge negative exponent to decimal"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-60119: cast string with a huge exponent to decimal with negative scale allowed"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "Fast fail for cast string type to decimal type"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
       "Process Infinity, -Infinity, NaN in case insensitive manner" // +inf not supported in folly.
     )
     // Set timezone through config.
@@ -243,18 +174,6 @@ class VeloxTestSettings extends BackendTestSettings {
     // assertion: collect() -> toJavaTimestamp -> rebaseGregorianToJulianMicros overflows.
     .exclude("cast from timestamp II")
   enableSuite[GlutenTryCastSuite]
-    .exclude(
-      "SPARK-60118: cast string of zero with a large exponent to decimal"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-60119: cast string with a huge negative exponent to decimal"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-60119: cast string with a huge exponent to decimal with negative scale allowed"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "Fast fail for cast string type to decimal type in ansi mode"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
     .exclude(
       "Process Infinity, -Infinity, NaN in case insensitive manner" // +inf not supported in folly.
     )
@@ -271,12 +190,6 @@ class VeloxTestSettings extends BackendTestSettings {
     .excludeGlutenTest("Shuffle")
     // Rewrite
     .exclude("MapFromEntries")
-    .exclude(
-      "SPARK-59602: array set operations normalize special floating-point values"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-59602: array set operations normalize nested floating-point values"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenConditionalExpressionSuite]
   enableSuite[GlutenConstraintExpressionSuite]
   enableSuite[GlutenDateExpressionsSuite]
@@ -307,9 +220,6 @@ class VeloxTestSettings extends BackendTestSettings {
   enableSuite[GlutenDecimalPrecisionSuite]
   enableSuite[GlutenGeneratorExpressionSuite]
   enableSuite[GlutenHashExpressionsSuite]
-    .exclude(
-      "HashExpression supports nanosecond timestamp types"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[aggregate.GlutenApproxTopKSuite]
   enableSuite[aggregate.GlutenThetasketchesAggSuite]
   enableSuite[aggregate.GlutenTupleSketchAggSuite]
@@ -344,18 +254,6 @@ class VeloxTestSettings extends BackendTestSettings {
     .exclude("function get_json_object - path is null")
     .exclude("function get_json_object - json is null")
     .exclude("function get_json_object - Codegen Support")
-    .exclude(
-      "SPARK-47670: share simple top-level get_json_object paths"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-57626: share simple nested get_json_object paths"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-57990: share simple array-index get_json_object paths"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-47670: shared get_json_object falls back after parser-side rendering failure"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenJsonTableSuite]
   enableSuite[GlutenLiteralExpressionSuite]
     .exclude("default")
@@ -380,16 +278,6 @@ class VeloxTestSettings extends BackendTestSettings {
   enableSuite[GlutenSortShuffleSuite]
   enableSuite[GlutenSortOrderExpressionsSuite]
   enableSuite[GlutenStringExpressionsSuite]
-    .exclude("overlay for string") // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-58713: overlay position arithmetic is collation-independent"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude("overlay for byte array") // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude("translate") // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude("LPAD/RPAD") // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-58708: LPAD/RPAD length handling is collation-independent"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenTimeExpressionsSuite]
   enableSuite[GlutenTryEvalSuite]
   // Generated suites for org.apache.spark.sql.catalyst.expressions
@@ -400,18 +288,6 @@ class VeloxTestSettings extends BackendTestSettings {
   enableSuite[GlutenCanonicalizeSuite]
   if (ansiNoFallback) {
     enableSuite[GlutenCastWithAnsiOnSuite]
-      .exclude(
-        "SPARK-60118: cast string of zero with a large exponent to decimal"
-      ) // GLUTEN-13517 Spark 4.3 UT enablement
-      .exclude(
-        "SPARK-60119: cast string with a huge negative exponent to decimal"
-      ) // GLUTEN-13517 Spark 4.3 UT enablement
-      .exclude(
-        "SPARK-60119: cast string with a huge exponent to decimal with negative scale allowed"
-      ) // GLUTEN-13517 Spark 4.3 UT enablement
-      .exclude(
-        "Fast fail for cast string type to decimal type in ansi mode"
-      ) // GLUTEN-13517 Spark 4.3 UT enablement
       .exclude("data type casting")
       .exclude("cast string to timestamp")
   }
@@ -447,9 +323,6 @@ class VeloxTestSettings extends BackendTestSettings {
   enableSuite[GlutenSubexpressionEliminationSuite]
   enableSuite[GlutenTimeWindowSuite]
   enableSuite[GlutenTimestampNanosRowSuite]
-    .exclude(
-      "checkEvaluation roundtrip for nanos timestamp Literal"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenTimestampNanosRowValuesSuite]
   enableSuite[GlutenToPrettyStringSuite]
   enableSuite[GlutenUnsafeRowConverterSuite]
@@ -490,12 +363,6 @@ class VeloxTestSettings extends BackendTestSettings {
     .exclude("CONVERSION_INVALID_INPUT: to_binary conversion function hex")
     // Different exceptions when reading Timestamp from ORC.
     .exclude("UNSUPPORTED_FEATURE - SPARK-36346: can't read Timestamp as TimestampNTZ")
-    .exclude(
-      "UNSUPPORTED_FEATURE - SPARK-57455: can't read nanos timestamp as micros timestamp"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "UNSUPPORTED_FEATURE - SPARK-57455: nanos timestamp mismatch nested in array is caught"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenQueryParsingErrorsSuite]
   enableSuite[GlutenQueryContextSuite]
   enableSuite[GlutenQueryExecutionAnsiErrorsSuite]
@@ -547,9 +414,6 @@ class VeloxTestSettings extends BackendTestSettings {
   enableSuite[GlutenJSONTarArchiveReadSuite]
   enableSuite[GlutenJSONZipArchiveReadSuite]
   enableSuite[GlutenPushVariantIntoScanSuite]
-    .exclude(
-      "strict cast pushed through a join: cast-error deferral covers join-eliminated rows"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenRowDataSourceStrategySuite]
   enableSuite[GlutenSaveIntoDataSourceCommandSuite]
   disableSuite[GlutenStructPredicatePushdownSuite](
@@ -651,9 +515,6 @@ class VeloxTestSettings extends BackendTestSettings {
     .exclude("csv with variant")
     // https://github.com/apache/gluten/issues/11825
     .exclude("corrupted ZSTD compressed csv respects ignoreCorruptFiles")
-    .exclude(
-      "SPARK-57572: infer TimeType from CSV via spark.read.csv"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenJsonV1Suite]
     // FIXME: Array direct selection fails
     .exclude("Complex field and type inferring")
@@ -678,9 +539,6 @@ class VeloxTestSettings extends BackendTestSettings {
     .exclude("SPARK-35325: Write and read encrypted nested columns")
     .exclude("SPARK-35992: Write and read fully-encrypted columns with default masking")
   enableSuite[GlutenOrcFilterSuite]
-    .exclude(
-      "SPARK-60449: filter pushdown - timestamp with sub-microsecond digits"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
     .exclude("SPARK-32622: case sensitivity in predicate pushdown")
   enableSuite[GlutenOrcPartitionDiscoverySuite]
   enableSuite[GlutenOrcV1PartitionDiscoverySuite]
@@ -710,9 +568,6 @@ class VeloxTestSettings extends BackendTestSettings {
       "SPARK-55857: Enabling/disabling ignoreMissingFiles"
     ) // GLUTEN-12569 Spark 4.2 UT enablement (CI-confirmed)
   enableSuite[GlutenOrcSourceSuite]
-    .exclude(
-      "SPARK-60400: ORC TIMESTAMP is inferred as TIMESTAMP_LTZ regardless of spark.sql.timestampType"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
     // Rewrite to disable Spark's columnar reader.
     // date result miss match
     .exclude("SPARK-31238: compatibility with Spark 2.4 in reading dates")
@@ -740,60 +595,21 @@ class VeloxTestSettings extends BackendTestSettings {
       "SPARK-36931: Support reading and writing ANSI intervals (spark.sql.orc.enableVectorizedReader=true, spark.sql.orc.enableNestedColumnVectorizedReader=false)"
     )
   enableSuite[GlutenOrcV1FilterSuite]
-    .exclude(
-      "SPARK-60449: filter pushdown - timestamp with sub-microsecond digits"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
     // Expected exception org.apache.spark.SparkException to be thrown, but no exception was thrown
     .exclude("SPARK-32622: case sensitivity in predicate pushdown")
   enableSuite[GlutenOrcV1SchemaPruningSuite]
   enableSuite[GlutenOrcV2SchemaPruningSuite]
   enableSuite[GlutenParquetColumnIndexSuite]
-    .exclude("reading from unaligned pages - test filters") // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "test reading unaligned pages - test all types"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "test reading unaligned pages - test all types (Parquet v2 writer)"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "test reading unaligned pages - test all types (dict encode)"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "test reading unaligned pages - test all types (dict encode, Parquet v2 writer)"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-36123: reading from unaligned pages - test filters with nulls"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "reading from unaligned pages - test filters with nulls (Parquet v2 writer)"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude("reading unaligned pages - struct type") // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "reading unaligned pages - struct type (Parquet v2 writer)"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-59831: reading unaligned pages - BYTE_STREAM_SPLIT"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenParquetCompressionCodecPrecedenceSuite]
   enableSuite[GlutenParquetDeltaByteArrayEncodingSuite]
   enableSuite[GlutenParquetDeltaEncodingInteger]
   enableSuite[GlutenParquetDeltaEncodingLong]
   enableSuite[GlutenParquetDeltaLengthByteArrayEncodingSuite]
   enableSuite[GlutenParquetEncodingSuite]
-    .exclude(
-      "BYTE_STREAM_SPLIT encoding round-trip for float and double columns"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "BYTE_STREAM_SPLIT encoding round-trip for all supported types"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-59831: BYTE_STREAM_SPLIT round-trip with v1 and v2 pages, nulls and arrays"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenParquetFieldIdIOSuite]
   enableSuite[GlutenParquetFileFormatV1Suite]
   enableSuite[GlutenParquetFileFormatV2Suite]
   enableSuite[GlutenParquetV1FilterSuite]
-    .exclude("SPARK-51687: filter pushdown - time") // GLUTEN-13517 Spark 4.3 UT enablement
     // Rewrite.
     .exclude("SPARK-23852: Broken Parquet push-down for partially-written stats")
     // Exception bebaviour.
@@ -809,7 +625,6 @@ class VeloxTestSettings extends BackendTestSettings {
     .exclude("filter pushdown - StringPredicate")
     .exclude("SPARK-38825: in and notIn filters")
   enableSuite[GlutenParquetV2FilterSuite]
-    .exclude("SPARK-51687: filter pushdown - time") // GLUTEN-13517 Spark 4.3 UT enablement
     // Rewrite.
     .exclude("SPARK-23852: Broken Parquet push-down for partially-written stats")
     // Exception bebaviour.
@@ -828,15 +643,6 @@ class VeloxTestSettings extends BackendTestSettings {
     // Disabled because Velox does not implement Spark's legacy Impala INT96 timestamp conversion semantics.
     .exclude("parquet timestamp conversion")
   enableSuite[GlutenParquetIOSuite]
-    .exclude(
-      "SPARK-59832: vectorized reader fails on truncated definition levels"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-59832: invalid definition level length reports the column"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-59832: invalid length of RLE booleans in a V2 page reports the column"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
     // Velox doesn't write file metadata into parquet file.
     .exclude("Write Spark version into Parquet metadata")
     // Exception.
@@ -850,9 +656,6 @@ class VeloxTestSettings extends BackendTestSettings {
     .exclude(
       "SPARK-53535: vectorized reader: missing all struct fields, struct with complex fields")
     .exclude("SPARK-54220: vectorized reader: missing all struct fields, struct with NullType only")
-    .exclude(
-      "DATE -> TimestampNTZ widening end-to-end via vectorized read path"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenParquetV1PartitionDiscoverySuite]
   enableSuite[GlutenParquetV2PartitionDiscoverySuite]
   enableSuite[GlutenParquetProtobufCompatibilitySuite]
@@ -912,9 +715,6 @@ class VeloxTestSettings extends BackendTestSettings {
     // Rewrite for file locating.
     .exclude("Read Parquet file generated by parquet-thrift")
   enableSuite[GlutenParquetTimestampNanosSuite]
-    .exclude(
-      "SPARK-57102: legacy nanosAsLong reads a foreign TIMESTAMP(NANOS) file as LongType"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenParquetVectorizedSuite]
   enableSuite[GlutenVariantInferShreddingSuite]
   enableSuite[GlutenVectorizedPlainValuesReaderSuite]
@@ -940,9 +740,6 @@ class VeloxTestSettings extends BackendTestSettings {
   enableSuite[GlutenFileMetadataStructSuite]
   enableSuite[GlutenParquetV1AggregatePushDownSuite]
   enableSuite[GlutenParquetV2AggregatePushDownSuite]
-    .exclude(
-      "SPARK-57746: aggregate push-down fails when Parquet statistics are missing"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenParquetZipArchiveReadSuite]
   enableSuite[GlutenPartitioningUtilsSuite]
   enableSuite[GlutenOrcV1AggregatePushDownSuite]
@@ -982,9 +779,6 @@ class VeloxTestSettings extends BackendTestSettings {
   enableSuite[GlutenV1WriteCommandSuite]
     // Rewrite to match SortExecTransformer.
     .excludeByPrefix("SPARK-41914:")
-    .exclude(
-      "SPARK-58444: planned write should not enable concurrent writer when ordering already matched"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenEnsureRequirementsSuite]
 
   enableSuite[GlutenBroadcastJoinSuite]
@@ -1258,8 +1052,6 @@ class VeloxTestSettings extends BackendTestSettings {
   enableSuite[GlutenTPCDSQueryWithStatsSuite]
   enableSuite[GlutenTPCDSV1_4_PlanStabilitySuite]
   enableSuite[GlutenTPCDSV1_4_PlanStabilityWithStatsSuite]
-    .exclude("check simplified sf100 (tpcds-v1.4/q23a)") // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude("check simplified sf100 (tpcds-v1.4/q23b)") // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenTPCDSV2_7_PlanStabilitySuite]
   enableSuite[GlutenTPCDSV2_7_PlanStabilityWithStatsSuite]
   enableSuite[GlutenTPCHPlanStabilitySuite]
@@ -1277,9 +1069,6 @@ class VeloxTestSettings extends BackendTestSettings {
     .exclude("SPARK-47546: invalid variant binary")
   enableSuite[GlutenVariantWriteShreddingSuite]
   enableSuite[GlutenXmlFunctionsSuite]
-    .exclude(
-      "from_xml variant output validates each record against rowValidationXSDPath"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenApproxCountDistinctForIntervalsQuerySuite]
   enableSuite[GlutenAddMetadataColumnsSuite]
   enableSuite[GlutenAlwaysPersistedConfigsSuite]
@@ -1331,9 +1120,6 @@ class VeloxTestSettings extends BackendTestSettings {
     .exclude(
       "SPARK-57298: collect_set normalizes NaN and -0.0 nested in complex types"
     ) // GLUTEN-12569 Spark 4.2 UT enablement (CI-confirmed)
-    .exclude(
-      "Gluten - SPARK-22223: ObjectHashAggregate should not introduce unnecessary shuffle"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenDataFrameAsOfJoinSuite]
   enableSuite[GlutenDataFrameComplexTypeSuite]
   enableSuite[GlutenDataFrameFunctionsSuite]
@@ -1362,9 +1148,6 @@ class VeloxTestSettings extends BackendTestSettings {
     .exclude(
       "SPARK-54918: array_union normalizes -0.0 to +0.0 - literals"
     ) // GLUTEN-12569 Spark 4.2 UT enablement (CI-confirmed)
-    .exclude(
-      "SPARK-59602: array_distinct normalizes nested floating-point values"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenDataFrameHintSuite]
   enableSuite[GlutenDataFrameImplicitsSuite]
   enableSuite[GlutenDataFrameJoinSuite]
@@ -1382,21 +1165,6 @@ class VeloxTestSettings extends BackendTestSettings {
     // Not really an issue.
     .exclude("SPARK-10740: handle nondeterministic expressions correctly for set operations")
     .excludeByPrefix("SPARK-52921") // Add Gluten test
-    .exclude(
-      "SPARK-59141: columnar union interleaves the partitions it reports as co-located"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-57881: union partitioning - keyed partitioning"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-58317: union partitioning - PartitioningCollection child intersects to single"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-58317: union partitioning - all PartitioningCollection children pass through"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-58317: union partitioning - empty intersection falls back"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenDataFrameStatSuite]
   enableSuite[GlutenDataFrameSuite]
     // Rewrite these tests because it checks Spark's physical operators.
@@ -1470,89 +1238,17 @@ class VeloxTestSettings extends BackendTestSettings {
     .exclude("function to_date")
   enableSuite[GlutenDeprecatedAPISuite]
   enableSuite[GlutenDynamicPartitionPruningV1SuiteAEOff]
-    .exclude(
-      "reuse ancestor broadcast value rows for composite-key date partition pruning"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenDynamicPartitionPruningV1SuiteAEOn]
-    .exclude(
-      "reuse ancestor broadcast value rows for composite-key date partition pruning"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "reuse ancestor broadcast string values with a residual join predicate"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "bind reordered broadcast value columns for partition pruning"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "project every value row from dense and sparse long-key hash broadcasts"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenDynamicPartitionPruningV1SuiteAEOnDisableScan]
-    .exclude(
-      "reuse ancestor broadcast value rows for composite-key date partition pruning"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "reuse ancestor broadcast string values with a residual join predicate"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "bind reordered broadcast value columns for partition pruning"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "project every value row from dense and sparse long-key hash broadcasts"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenDynamicPartitionPruningV1SuiteAEOffDisableScan]
-    .exclude(
-      "reuse ancestor broadcast value rows for composite-key date partition pruning"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenDynamicPartitionPruningV1SuiteAEOffWSCGOnDisableProject]
-    .exclude(
-      "reuse ancestor broadcast value rows for composite-key date partition pruning"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenDynamicPartitionPruningV1SuiteAEOffWSCGOffDisableProject]
-    .exclude(
-      "reuse ancestor broadcast value rows for composite-key date partition pruning"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenDynamicPartitionPruningV2SuiteAEOff]
-    .exclude(
-      "reuse ancestor broadcast value rows for composite-key date partition pruning"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenDynamicPartitionPruningV2SuiteAEOn]
-    .exclude(
-      "reuse ancestor broadcast value rows for composite-key date partition pruning"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "reuse ancestor broadcast string values with a residual join predicate"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "bind reordered broadcast value columns for partition pruning"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "project every value row from dense and sparse long-key hash broadcasts"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenDynamicPartitionPruningV2SuiteAEOnDisableScan]
-    .exclude(
-      "reuse ancestor broadcast value rows for composite-key date partition pruning"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "reuse ancestor broadcast string values with a residual join predicate"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "bind reordered broadcast value columns for partition pruning"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "project every value row from dense and sparse long-key hash broadcasts"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenDynamicPartitionPruningV2SuiteAEOffDisableScan]
-    .exclude(
-      "reuse ancestor broadcast value rows for composite-key date partition pruning"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenDynamicPartitionPruningV2SuiteAEOffWSCGOnDisableProject]
-    .exclude(
-      "reuse ancestor broadcast value rows for composite-key date partition pruning"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenDynamicPartitionPruningV2SuiteAEOffWSCGOffDisableProject]
-    .exclude(
-      "reuse ancestor broadcast value rows for composite-key date partition pruning"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenExpressionsSchemaSuite]
   enableSuite[GlutenExtraStrategiesSuite]
   enableSuite[GlutenFileBasedDataSourceSuite]
@@ -1586,38 +1282,8 @@ class VeloxTestSettings extends BackendTestSettings {
   enableSuite[GlutenGeographyDataFrameSuite]
   enableSuite[GlutenGeometryDataFrameSuite]
   enableSuite[GlutenInjectRuntimeFilterSuite]
-    .exclude(
-      "SPARK-58310: skip runtime bloom filter when pruned creation side contains Python UDF"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
     // FIXME: yan
     .exclude("Merge runtime bloom filters")
-    .exclude(
-      "SPARK-58272: safely use fully materialized selectively filtered caches"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-58272: bound materialized caches by Bloom filter capacity"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-58272: size projected cached runtime filters using exact materialized rows"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-58272: preserve selective runtime filters over all cache states"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-58272: reject materialized runtime filters for nonbinary collated join keys"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-58272: use materialized caches without predicates only with pruning statistics"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-58272: use filtered application-side distinct counts"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-58272: preserve transitive selective filters past materialized caches"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
-    .exclude(
-      "SPARK-58272: use materialized selectively filtered file-backed caches"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement
   enableSuite[GlutenIntervalFunctionsSuite]
   enableSuite[GlutenJoinSuite]
     // exclude as it check spark plan
@@ -1809,10 +1475,6 @@ class VeloxTestSettings extends BackendTestSettings {
     .exclude("Dependent Batched Python UDFs and Scalar Pandas UDFs should not be combined")
     .exclude("Python UDF should not break column pruning/filter pushdown -- Parquet V2")
   enableSuite[GlutenStreamingQuerySuite]
-    .exclude(
-      "StreamingRelationV2/StreamingExecutionRelation/ContinuousExecutionRelation.toJSON " +
-        "should not fail"
-    ) // GLUTEN-13517 Spark 4.3 UT enablement: hangs in CI (continuous trigger)
   enableSuite[GlutenStreamingRealTimeModeSourceCompatSuite]
   enableSuite[GlutenStreamRealTimeModeAllowlistSuite]
   enableSuite[GlutenStreamRealTimeModeCoexistenceSuite]
