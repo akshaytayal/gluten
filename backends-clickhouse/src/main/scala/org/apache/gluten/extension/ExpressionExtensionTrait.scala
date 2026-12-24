@@ -17,7 +17,7 @@
 package org.apache.gluten.extension
 
 import org.apache.gluten.exception.GlutenNotSupportException
-import org.apache.gluten.expression.{ExpressionTransformer, Sig}
+import org.apache.gluten.expression.{ExpressionExtension, ExpressionTransformer, Sig}
 
 import org.apache.spark.internal.Logging
 import org.apache.spark.sql.catalyst.expressions.{Attribute, Expression}
@@ -26,7 +26,11 @@ import org.apache.spark.sql.types.DataType
 
 import scala.collection.mutable.ListBuffer
 
-trait ExpressionExtensionTrait {
+/**
+ * The ClickHouse backend's [[ExpressionExtension]]: it maps and converts the expression classes in
+ * [[expressionSigList]], and adds custom aggregate functions.
+ */
+trait ExpressionExtensionTrait extends ExpressionExtension {
 
   /** Generate the extension expressions list, format: Sig[XXXExpression]("XXXExpressionName") */
   def expressionSigList: Seq[Sig]
@@ -34,6 +38,20 @@ trait ExpressionExtensionTrait {
   /** Generate the extension expressions mapping map */
   lazy val extensionExpressionsMapping: Map[Class[_], String] =
     expressionSigList.map(s => (s.expClass, s.name)).toMap[Class[_], String]
+
+  override def expressionMappings: Seq[Sig] = expressionSigList
+
+  override def convertibleExpressionClasses: Set[Class[_]] =
+    extensionExpressionsMapping.keySet
+
+  override def convert(
+      expr: Expression,
+      context: ExpressionExtension.ConversionContext): Option[ExpressionTransformer] =
+    Some(
+      replaceWithExtensionExpressionTransformer(
+        context.substraitExprName,
+        expr,
+        context.attributeSeq))
 
   /** Replace extension expression to transformer. */
   def replaceWithExtensionExpressionTransformer(
@@ -64,25 +82,15 @@ trait ExpressionExtensionTrait {
 }
 
 object ExpressionExtensionTrait extends Logging {
-  private var expressionExtensionTransformers: Seq[ExpressionExtensionTrait] = Seq.apply()
-
-  private var expressionExtensionSig = Seq.empty[Sig]
-  def expressionExtensionSigList: Seq[Sig] = expressionExtensionSig
 
   def findExpressionExtension(clazz: Class[_]): Option[ExpressionExtensionTrait] = {
-    expressionExtensionTransformers.find(_.extensionExpressionsMapping.contains(clazz))
+    ExpressionExtension.all.collectFirst {
+      case e: ExpressionExtensionTrait if e.extensionExpressionsMapping.contains(clazz) => e
+    }
   }
 
   def registerExpressionExtension(expressionExtension: ExpressionExtensionTrait): Unit =
-    synchronized {
-      expressionExtensionTransformers.find(_.getClass == expressionExtension.getClass) match {
-        case Some(_) =>
-          logWarning(s"${expressionExtension.getClass} has been registered. It will be ignore.")
-        case _ =>
-          expressionExtensionTransformers = expressionExtensionTransformers :+ expressionExtension
-          expressionExtensionSig = expressionExtensionTransformers.flatMap(_.expressionSigList)
-      }
-    }
+    ExpressionExtension.register(expressionExtension)
 
   case class DefaultExpressionExtensionTransformer() extends ExpressionExtensionTrait with Logging {
 
