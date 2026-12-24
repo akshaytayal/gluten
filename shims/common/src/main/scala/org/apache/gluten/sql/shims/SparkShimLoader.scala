@@ -43,25 +43,43 @@ object SparkShimLoader extends Logging {
     sparkShimProviderClass = providerClass
   }
 
-  private def loadSparkShimProvider(): SparkShimProvider = {
+  private[shims] def loadSparkShimProvider(): SparkShimProvider = {
     // Match and load Shim provider for current Spark version.
     val sparkVersion = getSparkVersion
     logInfo(s"Loading Spark Shims for version: $sparkVersion")
-
-    // Load and filter the providers based on version
-    val shimProviders =
-      ServiceLoader.load(classOf[SparkShimProvider]).asScala.filter(_.matches(sparkVersion))
-    if (shimProviders.size > 1) {
-      throw new IllegalStateException(s"More than one SparkShimProvider found: $shimProviders")
-    }
-
-    val shimProvider = shimProviders.headOption match {
-      case Some(shimProvider) => shimProvider
-      case None =>
-        throw new IllegalStateException(s"No Spark Shim Provider found for $sparkVersion")
-    }
-    logInfo(s"Using Shim provider: $shimProviders")
+    val shimProvider =
+      selectSparkShimProvider(
+        ServiceLoader.load(classOf[SparkShimProvider]).asScala.toSeq,
+        sparkVersion)
+    logInfo(s"Using Shim provider: $shimProvider")
     shimProvider
+  }
+
+  /**
+   * Selects the provider to use among `providers` for `sparkVersion`: the matching provider with
+   * the highest [[SparkShimProvider.priority]]. Fails if none matches, or if more than one matching
+   * provider has that priority.
+   */
+  private[shims] def selectSparkShimProvider(
+      providers: Seq[SparkShimProvider],
+      sparkVersion: String): SparkShimProvider = {
+    val matching = providers.filter(_.matches(sparkVersion))
+    if (matching.isEmpty) {
+      throw new IllegalStateException(s"No Spark Shim Provider found for $sparkVersion")
+    }
+    val highest = matching.map(_.priority).max
+    val selected = matching.filter(_.priority == highest)
+    if (selected.size > 1) {
+      throw new IllegalStateException(
+        s"More than one SparkShimProvider found with priority $highest: $selected")
+    }
+    val overridden = matching.filter(_.priority < highest)
+    if (overridden.nonEmpty) {
+      logInfo(
+        s"SparkShimProvider ${selected.head} (priority $highest) overrides lower-priority " +
+          s"providers: $overridden")
+    }
+    selected.head
   }
 
   private def getSparkShimProvider: SparkShimProvider = {
