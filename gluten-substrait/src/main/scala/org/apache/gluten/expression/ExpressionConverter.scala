@@ -335,12 +335,49 @@ object ExpressionConverter extends SQLConfHelper with Logging with PredicateHelp
 
     tryTransformWithoutExpressionMapping(expr, attributeSeq, expressionsMap).getOrElse {
       val substraitExprName: String = getAndCheckSubstraitName(expr, expressionsMap)
-      val backendConverted = BackendsApiManager.getSparkPlanExecApiInstance
+      BackendsApiManager.getSparkPlanExecApiInstance
         .extraExpressionConverter(substraitExprName, expr, attributeSeq)
-
-      backendConverted.getOrElse(
-        transformExpression(expr, attributeSeq, expressionsMap, substraitExprName))
+        .getOrElse(
+          convertWithExtensions(
+            ExpressionExtension.extensionsFor(expr.getClass),
+            expr,
+            attributeSeq,
+            expressionsMap,
+            substraitExprName))
     }
+  }
+
+  /**
+   * Asks `extensions` in turn to convert `expr`, and falls back to the built-in conversion if none
+   * does.
+   */
+  private def convertWithExtensions(
+      extensions: List[ExpressionExtension],
+      expr: Expression,
+      attributeSeq: Seq[Attribute],
+      expressionsMap: Map[Class[_], String],
+      substraitExprName: String): ExpressionTransformer = extensions match {
+    case Nil =>
+      transformExpression(expr, attributeSeq, expressionsMap, substraitExprName)
+    case extension :: next =>
+      val context =
+        new ExtensionConversionContext(next, expr, attributeSeq, expressionsMap, substraitExprName)
+      extension.convert(expr, context).getOrElse(context.convertNext())
+  }
+
+  private class ExtensionConversionContext(
+      next: List[ExpressionExtension],
+      expr: Expression,
+      attributes: Seq[Attribute],
+      expressionsMap: Map[Class[_], String],
+      name: String)
+    extends ExpressionExtension.ConversionContext {
+    override def substraitExprName: String = name
+    override def attributeSeq: Seq[Attribute] = attributes
+    override def convertChild(child: Expression): ExpressionTransformer =
+      replaceWithExpressionTransformer0(child, attributes, expressionsMap)
+    override def convertNext(): ExpressionTransformer =
+      convertWithExtensions(next, expr, attributes, expressionsMap, name)
   }
 
   /**
