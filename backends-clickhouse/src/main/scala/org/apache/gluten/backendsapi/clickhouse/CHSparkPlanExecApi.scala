@@ -22,7 +22,6 @@ import org.apache.gluten.exception.{GlutenException, GlutenNotSupportException}
 import org.apache.gluten.execution._
 import org.apache.gluten.expression._
 import org.apache.gluten.expression.ExpressionNames.MONOTONICALLY_INCREASING_ID
-import org.apache.gluten.extension.ExpressionExtensionTrait
 import org.apache.gluten.extension.columnar.heuristic.HeuristicTransform
 import org.apache.gluten.shuffle.NeedCustomColumnarBatchSerializer
 import org.apache.gluten.sql.shims.SparkShimLoader
@@ -619,24 +618,11 @@ class CHSparkPlanExecApi extends SparkPlanExecApi with Logging {
       Sig[CollectSet](ExpressionNames.COLLECT_SET),
       Sig[MonotonicallyIncreasingID](MONOTONICALLY_INCREASING_ID),
       CHFlattenedExpression.sigAnd,
-      CHFlattenedExpression.sigOr
-    ) ++
-      ExpressionExtensionTrait.expressionExtensionSigList ++
-      Seq(
-        Sig[BloomFilterMightContain](ExpressionNames.MIGHT_CONTAIN),
-        Sig[BloomFilterAggregate](ExpressionNames.BLOOM_FILTER_AGG)
-      )
+      CHFlattenedExpression.sigOr,
+      Sig[BloomFilterMightContain](ExpressionNames.MIGHT_CONTAIN),
+      Sig[BloomFilterAggregate](ExpressionNames.BLOOM_FILTER_AGG)
+    )
   }
-
-  /** Define backend-specific expression converter. */
-  override def extraExpressionConverter(
-      substraitExprName: String,
-      expr: Expression,
-      attributeSeq: Seq[Attribute]): Option[ExpressionTransformer] =
-    // Use extended expression transformer to replace custom expression first
-    ExpressionExtensionTrait
-      .findExpressionExtension(expr.getClass)
-      .map(_.replaceWithExtensionExpressionTransformer(substraitExprName, expr, attributeSeq))
 
   override def genStringTranslateTransformer(
       substraitExprName: String,

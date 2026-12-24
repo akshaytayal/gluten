@@ -380,12 +380,14 @@ object ExpressionMappings {
       blacklisted: Map[Class[_], String],
       filtered: Map[Class[_], String])
 
-  // Reused while the blacklist and the backend's extra mappings stay the same.
+  // Reused while the blacklist and the extra mappings stay the same.
   @volatile private var lastPartition: BlacklistPartition = _
 
   private def partitionExpressionMapByBlacklist: BlacklistPartition = {
     val blacklist = GlutenConfig.get.expressionBlacklist
-    val extraSigs = BackendsApiManager.getSparkPlanExecApiInstance.extraExpressionMappings
+    // The backend's mappings come last so that they take precedence over the extensions'.
+    val extraSigs = ExpressionExtension.allExpressionMappings ++
+      BackendsApiManager.getSparkPlanExecApiInstance.extraExpressionMappings
     val last = lastPartition
     if (last != null && last.blacklist == blacklist && last.extraSigs == extraSigs) {
       last
