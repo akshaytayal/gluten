@@ -16,8 +16,10 @@
  */
 package org.apache.gluten.component
 
+import org.apache.gluten.config.GlutenCoreConfig
 import org.apache.gluten.extension.columnar.cost.LongCoster
 import org.apache.gluten.extension.columnar.transition.ConventionFunc
+import org.apache.gluten.extension.columnar.validator.Validator
 import org.apache.gluten.extension.injector.Injector
 
 import org.apache.spark.SparkContext
@@ -101,6 +103,22 @@ trait Component {
    * evaluation.
    */
   def costers(): Seq[LongCoster] = Nil
+
+  /**
+   * Validators this component adds to the offload validation that Gluten runs before it offloads a
+   * plan node. They run for every candidate node after Gluten's built-in checks and before native
+   * validation; if one of them fails, the node stays on vanilla Spark and the failure reason is
+   * reported as its fallback reason.
+   *
+   * Use this to keep nodes on vanilla Spark for a reason that the backend's native validation
+   * cannot see, for example a deployment-specific restriction on a data type, an expression or a
+   * session setting, without changing the backend's rule list. Validators can only veto offloading;
+   * they cannot make a node offloadable that Gluten would otherwise keep on Spark.
+   *
+   * Called each time Gluten builds its validator pipeline, with the configuration of the session
+   * being planned. Returns no validators by default.
+   */
+  def validators(conf: GlutenCoreConfig): Seq[Validator] = Nil
 
   /** Query planner rules. */
   def injectRules(injector: Injector): Unit

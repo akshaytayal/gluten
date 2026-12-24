@@ -17,6 +17,7 @@
 package org.apache.gluten.extension.columnar.validator
 
 import org.apache.gluten.backendsapi.{BackendsApiManager, BackendSettingsApi}
+import org.apache.gluten.component.Component
 import org.apache.gluten.config.GlutenConfig
 import org.apache.gluten.execution._
 import org.apache.gluten.expression.ExpressionUtils
@@ -124,6 +125,20 @@ object Validators {
     def fallbackByNativeValidation(rules: Seq[OffloadSingleNode]): Validator.Builder = {
       builder.add(new FallbackByNativeValidation(rules))
     }
+
+    /** Fails validation if a validator contributed by a registered [[Component]] fails. */
+    def fallbackByComponents(glutenConf: GlutenConfig): Validator.Builder = {
+      builder.add(componentValidator(glutenConf))
+    }
+  }
+
+  /** The validators of all registered components, in component order. */
+  private[validator] def componentValidator(conf: GlutenConfig): Validator = {
+    Component
+      .sorted()
+      .flatMap(_.validators(conf))
+      .foldLeft(Validator.builder())(_.add(_))
+      .build()
   }
 
   private object FallbackByHint extends Validator {
@@ -442,6 +457,7 @@ object Validators {
       .fallbackByUnsupportedSparkFeatures()
       .fallbackByUserOptions()
       .fallbackByTimestampNTZ()
+      .fallbackByComponents(conf)
       .fallbackByTestInjects()
       .build()
   }
