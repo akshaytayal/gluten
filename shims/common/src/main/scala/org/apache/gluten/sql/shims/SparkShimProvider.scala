@@ -31,5 +31,16 @@ trait SparkShimProvider extends Logging {
     matches
   }
 
+  /**
+   * Breaks the tie when more than one provider matches the running Spark version: the matching
+   * provider with the highest priority is used. Gluten's built-in providers use 0.
+   *
+   * A distribution that runs Gluten on its own build of Spark can register an additional provider
+   * for the same version with a higher priority, typically returning a subclass of the built-in
+   * shims that adapts to its Spark build, without replacing or patching the built-in provider. Two
+   * matching providers with the same highest priority are still rejected as ambiguous.
+   */
+  def priority: Int = 0
+
   def createShim: SparkShims
 }

@@ -1,0 +1,2 @@
+org.apache.gluten.sql.shims.DefaultPriorityTestProvider
+org.apache.gluten.sql.shims.HigherPriorityTestProvider
