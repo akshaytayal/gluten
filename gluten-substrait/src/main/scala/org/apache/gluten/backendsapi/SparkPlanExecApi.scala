@@ -606,10 +606,16 @@ trait SparkPlanExecApi {
     GenericExpressionTransformer(substraitExprName, exprs, original)
   }
 
-  /** Define backend-specific expression mappings. */
+  /**
+   * Define backend-specific expression mappings. Code outside the backend contributes mappings with
+   * an [[org.apache.gluten.expression.ExpressionExtension]] instead.
+   */
   def extraExpressionMappings: Seq[Sig] = Seq.empty
 
-  /** Define backend-specific expression converter. */
+  /**
+   * Define backend-specific expression converter. Code outside the backend contributes converters
+   * with an [[org.apache.gluten.expression.ExpressionExtension]] instead.
+   */
   def extraExpressionConverter(
       substraitExprName: String,
       expr: Expression,
